@@ -8,6 +8,21 @@ Panel de usuario
 <!-- CONTENIDO DE LA PLANTILLA -->
 {% block content %} 
 <div class="max-w-4xl mx-auto my-8">
+    <!-- MENSAJES DE JINJA2 -->
+    {% with mensajes = get_flashed_messages() %}
+    {% if mensajes %}
+    {% for mensaje in mensajes %}
+    <div role="alert" class="alert alert-success mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {{ mensaje }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
     <div class="card bg-base-100 shadow-xl border border-base-300">
         <div class="card-body">
             <div class="flex items-center gap-2">
@@ -16,9 +31,82 @@ Panel de usuario
             <h1 class="card-title text-3xl font-bold mt-2">
                 Bienvenido, {{ nombre }}!
             </h1>
-            <p class="mt-4">
-                Este es el contenido del usuario
-            </p>
+
+            <div class="divider">GESTIÓN DE AUTOS</div>
+
+            <!-- FORMULARIO DE REGISTRO -->
+            <form action="/guardar" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <input type="text" name="txtMarca" placeholder="Marca del carro" class="input input-bordered w-full" required>
+                <input type="text" name="txtModelo" placeholder="Modelo del carro" class="input input-bordered w-full" required>
+                <input type="text" name="txtAnio" placeholder="Año del carro" class="input input-bordered w-full" required>
+                <button type="submit" class="btn btn-outline btn-secondary">Guardar</button>
+            </form>
+
+            <!-- TABLA DE AUTOS -->
+            <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Año del carro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alb in listAutos %}
+                        <tr>
+                            <th>{{ alb[0] }}</th>
+                            <td>{{ alb[1] }}</td>
+                            <td>{{ alb[2] }}</td>
+                            <td>{{ alb[3] }}</td>
+                            <td class="space-x-2">
+                                <button class="btn btn-outline btn-info" onclick="document.getElementById('modal_editar_auto_{{ alb[0] }}').showModal()">Editar</button>
+                                <button class="btn btn-outline btn-error" onclick="document.getElementById('modal_eliminar_auto_{{ alb[0] }}').showModal()">Eliminar</button>
+
+                                <!-- MODAL EDITAR AUTO -->
+                                <dialog id="modal_editar_auto_{{ alb[0] }}" class="modal">
+                                    <div class="modal-box">
+                                        <h3 class="text-lg font-bold mb-4">Editar auto</h3>
+                                        <form action="/actualizar_auto/{{ alb[0] }}" method="POST" class="flex flex-col gap-3">
+                                            <input type="text" name="txtMarca" value="{{ alb[1] }}" placeholder="Marca" class="input input-bordered w-full" required>
+                                            <input type="text" name="txtModelo" value="{{ alb[2] }}" placeholder="Modelo" class="input input-bordered w-full" required>
+                                            <input type="text" name="txtAnio" value="{{ alb[3] }}" placeholder="Año" class="input input-bordered w-full" required>
+                                            <div class="modal-action">
+                                                <button type="button" class="btn" onclick="document.getElementById('modal_editar_auto_{{ alb[0] }}').close()">Cancelar</button>
+                                                <button type="submit" class="btn btn-info">Actualizar</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </dialog>
+
+                                <!-- MODAL ELIMINAR AUTO -->
+                                <dialog id="modal_eliminar_auto_{{ alb[0] }}" class="modal">
+                                    <div class="modal-box">
+                                        <h3 class="text-lg font-bold mb-2">Eliminar auto</h3>
+                                        <p class="py-2">¿Estás seguro de que deseas eliminar este auto?</p>
+                                        <form action="/eliminar_auto/{{ alb[0] }}" method="POST" class="flex flex-col gap-3 mt-2">
+                                            <input type="text" name="txtMarca" value="{{ alb[1] }}" class="input input-bordered w-full" readonly>
+                                            <input type="text" name="txtModelo" value="{{ alb[2] }}" class="input input-bordered w-full" readonly>
+                                            <input type="text" name="txtAnio" value="{{ alb[3] }}" class="input input-bordered w-full" readonly>
+                                            <div class="modal-action">
+                                                <button type="button" class="btn" onclick="document.getElementById('modal_eliminar_auto_{{ alb[0] }}').close()">Regresar</button>
+                                                <button type="submit" class="btn btn-error">Eliminar</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </dialog>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No hay autos registrados</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

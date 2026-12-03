@@ -1,26 +1,47 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="valentine">
 <head>
     <meta charset="UTF-8">
     <title>Login</title>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body>
-    <div style="width: 300px; margin: 0 auto; padding-top: 80px;">
-        <h1>Iniciar sesión</h1>
-        <form action="/login" method="POST">
-            <label>Correo:</label>
-            <input type="email" name="correo" placeholder="Correo Electrónico" required>
-            <br><br>
-            <label>Contraseña:</label>
-            <input type="password" name="password" placeholder="Contraseña" required>
-            <br><br>
-            <button type="submit" class="btn btn-dash btn-secondary">Iniciar Sesión</button>
-        </form>
-        <p>¿No tienes una cuenta?</p>
-        <a href="{{ url_for('registro') }}">Registrate</a>
+<body class="min-h-screen bg-base-200 flex items-center justify-center p-4">
+
+    <div class="w-full max-w-sm">
+        <div class="card bg-base-100 border-2 border-secondary/30 shadow-lg">
+            
+            <div class="bg-secondary/15 p-6 text-center rounded-t-box">
+                <span class="badge badge-secondary badge-soft mb-2">Bienvenido</span>
+                <h1 class="text-2xl font-bold text-secondary">Iniciar sesión</h1>
+            </div>
+
+            <!-- FORMULARIO -->
+            <div class="card-body">
+                <form action="/login" method="POST">
+                    <label class="label">
+                        <span class="label-text font-medium">Correo</span>
+                    </label>
+                    <input type="email" name="correo" placeholder="Correo Electrónico" class="input input-secondary w-full mb-3" required />
+
+                    <label class="label">
+                        <span class="label-text font-medium">Contraseña</span>
+                    </label>
+                    <input type="password" name="password" placeholder="Contraseña" class="input input-secondary w-full mb-5" required />
+
+                    <button type="submit" class="btn btn-secondary w-full">Iniciar Sesión</button>
+                </form>
+
+                <div class="divider text-xs opacity-60">¿No tienes cuenta?</div>
+
+                <a href="{{ url_for('registro') }}" class="btn btn-outline btn-secondary btn-sm w-full">
+                    Crear una cuenta
+                </a>
+            </div>
+
+        </div>
     </div>
 
 </body>
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </html>
