@@ -1,25 +1,172 @@
 <!-- HEREDAR LA PLANTILLA -->
-{% extends 'navbar_footer.html' %} 
+{% extends 'navbar_footer.html' %}
 
-{% block title %} 
+{% block title %}
 Panel de administrador
 {% endblock %}
 
 <!-- CONTENIDO DE LA PLANTILLA -->
-{% block content %} 
-<div class="max-w-4xl mx-auto my-8">
-    <div class="card bg-base-100 shadow-xl border border-base-300">
-        <div class="card-body">
-            <div class="flex items-center gap-2">
-                <span class="badge badge-primary">Administrador</span>
-            </div>
-            <h1 class="card-title text-3xl font-bold mt-2">
-                Bienvenido, {{ nombre }}!
-            </h1>
-            <p class="mt-4">
-                Este es el contenido del administrador
-            </p>
+{% block content %}
+<div class="p-10">
+    <!-- MENSAJES DE JINJA2 -->
+    {% with mensajes = get_flashed_messages() %}
+    {% if mensajes %}
+    {% for mensaje in mensajes %}
+    <div role="alert" class="alert alert-success">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {{ mensaje }}
+    </div>
+    {% endfor%}
+    {% endif %}
+    {% endwith %}
+
+    <!-- MODAL DE REGISTRAR USUARIO -->
+    <dialog id="my_modal_1" class="modal">
+        <div class="modal-box">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+            </form>
+
+            <form action="/registro" method="POST" class="flex flex-col gap-1 mt-4">
+                <div>
+                    <input type="text" name="nombre" placeholder="Nombre" class="input validator w-full" required
+                        minlength="3" maxlength="30" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" />
+                    <p class="validator-hint hidden">
+                        Debe tener mínimo 3 letras, máx 30
+                        <br />Solo permite letras.
+                    </p>
+                </div>
+
+                <div>
+                    <input type="text" name="apellido_p" placeholder="Apellido paterno" class="input validator w-full"
+                        required minlength="3" maxlength="30" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" />
+                    <p class="validator-hint hidden">
+                        Debe tener mínimo 3 letras, máx 30
+                        <br />Solo permite letras.
+                    </p>
+                </div>
+
+                <div>
+                    <input type="text" name="apellido_m" placeholder="Apellido materno" class="input validator w-full"
+                        required minlength="3" maxlength="30" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" />
+                    <p class="validator-hint hidden">
+                        Debe tener mínimo 3 letras, máx 30
+                        <br />Solo permite letras.
+                    </p>
+                </div>
+
+                <div>
+                    <input type="email" name="correo" placeholder="Correo" class="input validator w-full" required />
+                    <p class="validator-hint hidden">
+                        Escribe un correo válido
+                    </p>
+                </div>
+
+                <div>
+                    <input type="password" name="password" placeholder="Contraseña" class="input validator w-full"
+                        required minlength="8" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" />
+                    <p class="validator-hint hidden">
+                        Debe tener más de 8 caracteres, incluyendo
+                        <br />→ Al menos un número
+                        <br />→ Al menos una letra minúscula
+                        <br />→ Al menos una letra mayúscula
+                    </p>
+                </div>
+
+                <select name="id_rol" id="id_rol" class="select select-warning w-full mt-2" required>
+                    <option value="2">Usuario</option>
+                    <option value="1">Administrador</option>
+                </select>
+
+                <div class="modal-action justify-center mt-4">
+                    <div class="aura aura-rainbow duration-2000">
+                        <button class="btn" type="submit">Registrarme</button>
+                    </div>
+                </div>
+            </form>
         </div>
+    </dialog>
+
+    <!-- TABLA DE USUARIOS -->
+    <div class="flex w-full flex-col lg:flex-row">
+        <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">Usuario registrados</h2>
+        <button class="btn btn-active btn-secondary" onclick="my_modal_1.showModal()">Registrar usuario</button>
+    </div>
+
+    <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Apellido Paterno</th>
+                    <th>Apellido Materno</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in listUsers %}
+                <tr>
+                    <th>{{ usuario[0] }}</th>
+                    <td>{{ usuario[1] }}</td>
+                    <td>{{ usuario[2] }}</td>
+                    <td>{{ usuario[3] }}</td>
+                    <td>{{ usuario[4] }}</td>
+                    <td>{{ usuario[5] }}</td>
+                    <td>
+                        <button class="btn btn-outline btn-info" onclick="document.getElementById('modal_editar_{{ usuario[0] }}').showModal()">Editar contraseña</button>
+                        <button class="btn btn-outline btn-error" onclick="document.getElementById('modal_eliminar_{{ usuario[0] }}').showModal()">Eliminar</button>
+
+                        <dialog id="modal_editar_{{ usuario[0] }}" class="modal">
+                            <div class="modal-box">
+                                <h3 class="text-lg font-bold">Cambiar contraseña</h3>
+                                <p class="py-2">Usuario: {{ usuario[1] }} {{ usuario[2] }}</p>
+                                <form action="/editar/{{ usuario[0] }}" method="POST">
+                                    <div class="py-4">
+                                        <input type="password" name="password" placeholder="Nueva contraseña" class="input validator w-full"
+                                            required minlength="8" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}">
+                                        <p class="validator-hint hidden">
+                                            Debe tener más de 8 caracteres, incluyendo
+                                            <br />→ Al menos un número
+                                            <br />→ Al menos una letra minúscula
+                                            <br />→ Al menos una letra mayúscula
+                                        </p>
+                                    </div>
+                                    <div class="modal-action">
+                                        <button type="button" class="btn" onclick="document.getElementById('modal_editar_{{ usuario[0] }}').close()">Cancelar</button>
+                                        <button type="submit" class="btn btn-info">Guardar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </dialog>
+
+                        <dialog id="modal_eliminar_{{ usuario[0] }}" class="modal">
+                            <div class="modal-box">
+                                <h3 class="text-lg font-bold">Confirmar eliminación</h3>
+                                <p class="py-4">¿Seguro que deseas eliminar a {{ usuario[1] }} {{ usuario[2] }}?</p>
+                                <div class="modal-action">
+                                    <form method="dialog">
+                                        <button class="btn">Cancelar</button>
+                                    </form>
+                                    <a href="/eliminar/{{ usuario[0] }}" class="btn btn-error">Eliminar</a>
+                                </div>
+                            </div>
+                        </dialog>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center">No hay usuarios registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
+
 {% endblock %}
